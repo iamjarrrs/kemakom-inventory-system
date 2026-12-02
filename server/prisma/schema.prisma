@@ -1,0 +1,191 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "mysql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id            Int      @id @default(autoincrement())
+  nama          String
+  email         String   @unique
+  password_hash String
+  role          String   @default("PEMINJAM") // PEMINJAM | ADMIN | SISTEM
+  kontak        String?
+  is_active     Boolean  @default(true)
+  created_at    DateTime @default(now())
+  updated_at    DateTime @updatedAt
+
+  peminjaman_diajukan    Peminjaman[]   @relation("PeminjamRelation")
+  peminjaman_diproses    Peminjaman[]   @relation("DiprosesRelation")
+  peminjaman_diambil     Peminjaman[]   @relation("DiambilRelation")
+  peminjaman_dikembalikan Peminjaman[]  @relation("DikembalikanRelation")
+  peminjaman_diverifikasi Peminjaman[]  @relation("DiverifikasiRelation")
+  mutasi_stok            MutasiStok[]
+  opname_sesi            OpnameSesi[]
+  opname_detail          OpnameDetail[]
+
+  @@map("users")
+}
+
+model Kategori {
+  id          Int      @id @default(autoincrement())
+  nama        String   @unique
+  kode_prefix String?
+  deskripsi   String?
+  created_at  DateTime @default(now())
+
+  barang      Barang[]
+  opname_sesi OpnameSesi[]
+
+  @@map("kategori")
+}
+
+model Barang {
+  id             Int      @id @default(autoincrement())
+  kategori_id    Int
+  kode_barang    String   @unique
+  nama           String
+  deskripsi      String?  @db.Text
+  catatan_lokasi String?
+  satuan         String   @default("unit")
+  sifat_barang   String   @default("ASET_PINJAM") // ASET_PINJAM | HABIS_PAKAI
+  foto_url       String?
+  foto_public_id String?
+  is_active      Boolean  @default(true)
+  created_at     DateTime @default(now())
+  updated_at     DateTime @updatedAt
+
+  kategori          Kategori           @relation(fields: [kategori_id], references: [id])
+  peminjaman_detail PeminjamanDetail[]
+  mutasi_stok       MutasiStok[]
+  opname_detail     OpnameDetail[]
+
+  @@index([kategori_id, is_active])
+  @@index([nama])
+  @@map("barang")
+}
+
+model Peminjaman {
+  id                  Int       @id @default(autoincrement())
+  kode_pinjam         String    @unique
+  pin_akses           String    // 4-6 digit PIN untuk lacak & self-service tanpa akun
+  peminjam_id         Int?      // opsional bila diajukan tanpa login
+  nama_peminjam       String
+  nim_peminjam        String
+  no_wa_peminjam      String
+  kegiatan            String
+  tgl_pinjam_rencana  DateTime
+  tgl_kembali_rencana DateTime
+  tgl_serah_terima    DateTime?
+  tgl_kembali_aktual  DateTime?
+  status              String    @default("MENUNGGU") // MENUNGGU | DISETUJUI | DITOLAK | DIPINJAM | SELESAI | DIBATALKAN
+  tgl_diproses        DateTime?
+  catatan_peminjam    String?   @db.Text
+  catatan_proses      String?   @db.Text
+  foto_serah_url      String?
+  foto_kembali_url    String?
+  diproses_oleh       Int?
+  diambil_oleh        Int?
+  dikembalikan_oleh   Int?
+  diverifikasi_oleh   Int?
+  diverifikasi_at     DateTime?
+  catatan_verifikasi  String?   @db.Text
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @updatedAt
+
+  peminjam     User?              @relation("PeminjamRelation", fields: [peminjam_id], references: [id])
+  diproses     User?              @relation("DiprosesRelation", fields: [diproses_oleh], references: [id])
+  diambil      User?              @relation("DiambilRelation", fields: [diambil_oleh], references: [id])
+  dikembalikan User?              @relation("DikembalikanRelation", fields: [dikembalikan_oleh], references: [id])
+  diverifikasi User?              @relation("DiverifikasiRelation", fields: [diverifikasi_oleh], references: [id])
+  detail       PeminjamanDetail[]
+
+  @@index([status])
+  @@index([peminjam_id])
+  @@map("peminjaman")
+}
+
+model PeminjamanDetail {
+  id               Int     @id @default(autoincrement())
+  peminjaman_id    Int
+  barang_id        Int
+  qty_diminta      Int
+  qty_diserahkan   Int?
+  qty_kembali_baik Int     @default(0)
+  qty_rusak        Int     @default(0)
+  qty_hilang       Int     @default(0)
+  // Unit baik yang sudah kembali tetapi belum diverifikasi admin.
+  // Stok fisik sudah bertambah, tetapi unit ini belum boleh dipinjamkan lagi.
+  qty_menunggu_verifikasi Int @default(0)
+  catatan_kondisi  String?
+
+  peminjaman Peminjaman @relation(fields: [peminjaman_id], references: [id])
+  barang     Barang     @relation(fields: [barang_id], references: [id])
+
+  @@unique([peminjaman_id, barang_id])
+  @@map("peminjaman_detail")
+}
+
+model MutasiStok {
+  id             Int      @id @default(autoincrement())
+  barang_id      Int
+  jenis          String   // SALDO_AWAL | MASUK_BARU | KELUAR_PINJAM | KELUAR_PAKAI | MASUK_KEMBALI | RUSAK | HILANG | KOREKSI_OPNAME
+  qty_delta      Int
+  referensi_tipe String   // PEMINJAMAN | OPNAME | MANUAL | IMPORT
+  referensi_id   Int?
+  catatan        String?  @db.Text
+  // Pelaku sebenarnya. `dibuat_oleh` tetap menunjuk akun teknis yang menulis baris.
+  aktor_tipe     String   @default("ADMIN") // ADMIN | PEMINJAM | SISTEM
+  aktor_nama     String?
+  dibuat_oleh    Int
+  created_at     DateTime @default(now())
+
+  barang Barang @relation(fields: [barang_id], references: [id])
+  user   User   @relation(fields: [dibuat_oleh], references: [id])
+
+  @@index([barang_id, created_at])
+  @@index([referensi_tipe, referensi_id])
+  @@map("mutasi_stok")
+}
+
+model OpnameSesi {
+  id          Int       @id @default(autoincrement())
+  judul       String
+  kategori_id Int?
+  status      String    @default("DRAFT") // DRAFT | SELESAI | DIBATALKAN
+  catatan     String?   @db.Text
+  dibuat_oleh Int
+  selesai_at  DateTime?
+  created_at  DateTime  @default(now())
+
+  kategori Kategori?      @relation(fields: [kategori_id], references: [id])
+  user     User           @relation(fields: [dibuat_oleh], references: [id])
+  detail   OpnameDetail[]
+
+  @@map("opname_sesi")
+}
+
+model OpnameDetail {
+  id                  Int       @id @default(autoincrement())
+  opname_sesi_id      Int
+  barang_id           Int
+  qty_sistem_snapshot Int?
+  qty_fisik           Int?
+  qty_fisik_rusak     Int       @default(0)
+  selisih             Int?
+  koreksi_terakhir    Int       @default(0)
+  alasan_selisih      String?   @db.Text
+  foto_bukti_url      String?
+  dicatat_oleh        Int?
+  dicatat_at          DateTime?
+
+  opname_sesi OpnameSesi @relation(fields: [opname_sesi_id], references: [id])
+  barang      Barang     @relation(fields: [barang_id], references: [id])
+  user        User?      @relation(fields: [dicatat_oleh], references: [id])
+
+  @@unique([opname_sesi_id, barang_id])
+  @@map("opname_detail")
+}

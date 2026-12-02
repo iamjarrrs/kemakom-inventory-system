@@ -1,0 +1,361 @@
+/* ==========================================================================
+   KEMAKOM Crafted Theme — Sistem Inventaris BEM
+   Direction: Tenang, presisi, tepercaya (Warm Archive Paper + Forest Ink)
+   ========================================================================== */
+
+:root,
+[data-theme='kemakom'] {
+  --kemakom-dark: #132a1e;
+  --kemakom-primary: #426133;
+  --kemakom-primary-hover: #354e29;
+  --kemakom-bg: #f8f8f5;
+  --kemakom-surface: #ffffff;
+  --kemakom-raised: #f2f2ed;
+  --kemakom-text: #181a17;
+  --kemakom-text-secondary: #52554e;
+  --kemakom-text-muted: #767a71;
+  --kemakom-hairline: rgba(24, 26, 23, 0.09);
+  --kemakom-border: rgba(24, 26, 23, 0.12);
+}
+
+html,
+body,
+* {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+html::-webkit-scrollbar,
+body::-webkit-scrollbar,
+*::-webkit-scrollbar {
+  display: none;
+}
+
+body {
+  background-color: var(--kemakom-bg);
+  color: var(--kemakom-text);
+  font-family: 'Poppins', system-ui, -apple-system, sans-serif;
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+}
+
+.min-h-screen.bg-base-200 {
+  background-color: var(--kemakom-bg) !important;
+}
+
+/* Angka & kode sejajar rapi */
+.stat-value,
+.font-mono,
+.table td,
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Tipografi heading: hindari bobot terlalu berat */
+h1,
+h2,
+h3 {
+  letter-spacing: -0.015em;
+  color: var(--kemakom-text);
+}
+
+/* Navbar solid tenang (tanpa gradient) */
+.navbar-kemakom {
+  background-color: var(--kemakom-dark) !important;
+  color: #f5f6f2 !important;
+  border: none !important;
+}
+
+.navbar-kemakom .btn-ghost {
+  color: #e6eae1 !important;
+  background-color: transparent !important;
+  border-color: transparent !important;
+  font-weight: 500;
+}
+
+.navbar-kemakom .btn-ghost:hover {
+  background-color: rgba(255, 255, 255, 0.1) !important;
+  color: #ffffff !important;
+}
+
+.navbar-kemakom .btn-outline {
+  color: #f5f6f2 !important;
+  border-color: rgba(245, 246, 242, 0.35) !important;
+  background-color: rgba(255, 255, 255, 0.06) !important;
+  font-weight: 500;
+}
+
+.navbar-kemakom .btn-outline:hover {
+  background-color: #ffffff !important;
+  border-color: #ffffff !important;
+  color: var(--kemakom-dark) !important;
+}
+
+.navbar-kemakom .border-t {
+  border-color: rgba(255, 255, 255, 0.12) !important;
+}
+
+/* Kontrol & Tombol: radius konsisten 8px, transisi warna halus tanpa melompat */
+.btn,
+.input,
+.select,
+.textarea,
+.file-input {
+  border-radius: 0.5rem;
+}
+
+.btn-primary {
+  background-color: var(--kemakom-primary) !important;
+  border-color: var(--kemakom-primary) !important;
+  color: #ffffff !important;
+  font-weight: 500;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.btn-primary:hover:not(:disabled) {
+  background-color: var(--kemakom-primary-hover) !important;
+  border-color: var(--kemakom-primary-hover) !important;
+}
+
+.btn-outline.btn-primary {
+  background: transparent !important;
+  color: var(--kemakom-primary) !important;
+  border-color: var(--kemakom-primary) !important;
+}
+
+.btn-outline.btn-primary:hover {
+  background-color: var(--kemakom-primary) !important;
+  color: #ffffff !important;
+}
+
+.btn-info,
+.btn-outline.btn-info {
+  border-color: var(--kemakom-primary) !important;
+  color: var(--kemakom-primary) !important;
+}
+
+.btn-info:not(.btn-outline) {
+  background-color: var(--kemakom-primary) !important;
+  color: #ffffff !important;
+}
+
+.btn-outline.btn-info:hover {
+  background-color: var(--kemakom-primary) !important;
+  color: #ffffff !important;
+}
+
+/* Link & tombol kembali ke Dashboard Admin */
+.text-primary {
+  color: var(--kemakom-primary) !important;
+}
+
+.link-primary {
+  color: var(--kemakom-primary) !important;
+  font-weight: 500;
+}
+
+.link-primary:hover {
+  color: var(--kemakom-dark) !important;
+}
+
+a.link-primary[href='/admin'] {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.32rem 0.75rem;
+  margin-bottom: 0.5rem;
+  border-radius: 0.5rem;
+  background-color: var(--kemakom-surface);
+  border: 1px solid var(--kemakom-border);
+  color: var(--kemakom-text-secondary) !important;
+  font-size: 0.78rem;
+  font-weight: 500;
+  text-decoration: none !important;
+  transition: background-color 150ms ease, color 150ms ease, border-color 150ms ease;
+}
+
+a.link-primary[href='/admin']:hover {
+  background-color: var(--kemakom-raised);
+  border-color: rgba(24, 26, 23, 0.22);
+  color: var(--kemakom-text) !important;
+}
+
+/* Badge: radius 6px (bukan pill berlebihan) dengan warna tenang */
+.badge {
+  height: auto !important;
+  min-height: 1.35rem;
+  padding: 0.2rem 0.55rem !important;
+  font-weight: 500;
+  line-height: 1.25;
+  border-radius: 0.375rem;
+  white-space: nowrap !important;
+}
+
+.badge-xs {
+  min-height: 1.2rem;
+  padding: 0.14rem 0.45rem !important;
+  font-size: 0.72rem !important;
+}
+
+.badge-primary {
+  background-color: var(--kemakom-primary) !important;
+  border-color: var(--kemakom-primary) !important;
+  color: #ffffff !important;
+}
+
+.badge-info {
+  background-color: #eef2e6 !important;
+  border-color: #d4dec2 !important;
+  color: #2f4c24 !important;
+}
+
+.badge-success {
+  background-color: #eaf5ee !important;
+  border-color: #bfe0ca !important;
+  color: #166534 !important;
+}
+
+.badge-warning {
+  background-color: #fef6e0 !important;
+  border-color: #f3dca0 !important;
+  color: #854d0e !important;
+}
+
+.badge-error {
+  background-color: #fdecec !important;
+  border-color: #f5c2c2 !important;
+  color: #991b1b !important;
+}
+
+/* Alert tenang */
+.alert {
+  text-align: left !important;
+  justify-items: start !important;
+  border-radius: 0.625rem;
+}
+
+.alert-info {
+  background-color: #eef2e6 !important;
+  border-color: #d4dec2 !important;
+  color: #2f4c24 !important;
+}
+
+.alert-success {
+  background-color: #eaf5ee !important;
+  border-color: #bfe0ca !important;
+  color: #166534 !important;
+}
+
+.alert-warning {
+  background-color: #fef6e0 !important;
+  border-color: #f3dca0 !important;
+  color: #854d0e !important;
+}
+
+.alert-error {
+  background-color: #fdecec !important;
+  border-color: #f5c2c2 !important;
+  color: #991b1b !important;
+}
+
+/* Kartu, Tabel & Tab */
+.card.bg-base-100,
+.stat.bg-base-100 {
+  background-color: var(--kemakom-surface) !important;
+  border: 1px solid var(--kemakom-hairline) !important;
+  border-radius: 0.75rem;
+  box-shadow: 0 1px 2px rgba(24, 26, 23, 0.04) !important;
+}
+
+.stat-desc,
+.stat-title {
+  white-space: normal !important;
+  word-break: break-word;
+}
+
+.border,
+.border-t,
+.border-b,
+.border-l,
+.border-r,
+.border-base-200,
+.border-base-300,
+.divide-y > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--kemakom-hairline) !important;
+}
+
+.table th,
+.table td,
+.table tr {
+  border-color: var(--kemakom-hairline) !important;
+}
+
+.table thead tr {
+  background-color: var(--kemakom-raised);
+  color: var(--kemakom-text-secondary);
+  border-bottom: 1px solid var(--kemakom-border) !important;
+}
+
+.table tbody tr:hover {
+  background-color: #fafaf7;
+}
+
+.divider::before,
+.divider::after {
+  background-color: var(--kemakom-hairline) !important;
+}
+
+.input-bordered,
+.select-bordered,
+.textarea-bordered,
+.file-input-bordered {
+  border-color: var(--kemakom-border) !important;
+  background-color: var(--kemakom-surface);
+}
+
+.input-bordered:focus,
+.select-bordered:focus,
+.textarea-bordered:focus {
+  border-color: var(--kemakom-primary) !important;
+  outline: 2px solid rgba(66, 97, 51, 0.16) !important;
+}
+
+.tabs-boxed {
+  background-color: var(--kemakom-raised) !important;
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  max-width: 100% !important;
+  overflow-x: auto !important;
+  flex-wrap: nowrap !important;
+  white-space: nowrap;
+}
+
+.tabs-boxed .tab-active {
+  background-color: var(--kemakom-primary) !important;
+  color: #ffffff !important;
+  font-weight: 500;
+  border-radius: 0.375rem;
+}
+
+.overflow-x-auto {
+  max-width: 100%;
+  -webkit-overflow-scrolling: touch;
+}
+
+/* Modal & Backdrop penuh layar */
+.modal.modal-open {
+  position: fixed !important;
+  inset: 0 !important;
+  margin: 0 !important;
+  width: 100vw !important;
+  height: 100vh !important;
+  z-index: 9999 !important;
+  background-color: rgba(24, 26, 23, 0.45) !important;
+}
+
+.modal-box {
+  width: calc(100vw - 1.5rem);
+  max-height: 90vh;
+  overflow-y: auto;
+  border-radius: 0.75rem;
+}
